@@ -1,30 +1,26 @@
 import { useEffect, useRef } from 'react';
 
-const highResolutionPoses: Record<number, string> = {
-  3: '/aria-3d/aria_04.png',
-  4: '/aria-3d/aria_05.png',
-  5: '/aria-3d/aria_06.png',
-  7: '/aria-3d/aria_08.png',
-  10: '/aria-3d/aria_11.png',
-  11: '/aria-3d/aria_12.png',
-  12: '/aria-3d/aria_13.png',
-};
-
-const ariaFrames = Array.from({ length: 19 }, (_, index) =>
-  highResolutionPoses[index] ?? `/aria/aria_${String(index + 1).padStart(2, '0')}.png`,
-);
+const poseFrames = [
+  '/aria-3d/aria_06.webp',
+  '/aria-3d/aria_05.webp',
+  '/aria-3d/aria_04.webp',
+  '/aria-3d/aria_08.webp',
+  '/aria-3d/aria_11.webp',
+  '/aria-3d/aria_12.webp',
+  '/aria-3d/aria_13.webp',
+];
 
 type AriaPose = { position: number; frame: number };
 
-// Preserve the existing seven-pose cursor mapping.
+// Keep the existing seven-pose cursor mapping; frames load only when selected.
 const poses: AriaPose[] = [
-  { position: -1, frame: 5 },
-  { position: -0.66, frame: 4 },
-  { position: -0.33, frame: 3 },
-  { position: 0, frame: 7 },
-  { position: 0.33, frame: 10 },
-  { position: 0.66, frame: 11 },
-  { position: 1, frame: 12 },
+  { position: -1, frame: 0 },
+  { position: -0.66, frame: 1 },
+  { position: -0.33, frame: 2 },
+  { position: 0, frame: 3 },
+  { position: 0.33, frame: 4 },
+  { position: 0.66, frame: 5 },
+  { position: 1, frame: 6 },
 ];
 
 const poseBoundaries = poses
@@ -37,7 +33,7 @@ const smoothingTimeMs = 60;
 /** Pose tracking stays inside ARIA's portrait-relative attachment; its box never moves. */
 export function AriaCompanion() {
   const imageRef = useRef<HTMLImageElement>(null);
-  const preloadedFramesRef = useRef<HTMLImageElement[]>([]);
+  const framesRef = useRef(new Map<number, HTMLImageElement>());
 
   useEffect(() => {
     const displayedImage = imageRef.current;
@@ -46,15 +42,7 @@ export function AriaCompanion() {
     const supportsMouse = window.matchMedia(
       '(hover: hover) and (pointer: fine)',
     ).matches;
-    if (preloadedFramesRef.current.length === 0) {
-      preloadedFramesRef.current = ariaFrames.map((src) => {
-        const image = new Image();
-        image.decoding = 'async';
-        image.src = src;
-        return image;
-      });
-    }
-    const preloadedFrames = preloadedFramesRef.current;
+    const frames = framesRef.current;
 
     let disposed = false;
     let ready = false;
@@ -67,15 +55,33 @@ export function AriaCompanion() {
     let currentSrc = displayedImage.currentSrc;
 
     const renderPose = (poseIndex: number) => {
-      const frame = preloadedFrames[poses[poseIndex].frame];
-      if (!frame?.complete || !frame.naturalWidth) return;
-      if (currentSrc === frame.src) return;
+      const src = poseFrames[poses[poseIndex].frame];
+      const absoluteSrc = new URL(src, window.location.href).href;
+      if (currentSrc === absoluteSrc) return;
 
-      displayedImage.src = frame.src;
-      currentSrc = frame.src;
+      const cachedFrame = frames.get(poseIndex);
+      if (cachedFrame?.complete && cachedFrame.naturalWidth) {
+        displayedImage.src = cachedFrame.src;
+        currentSrc = cachedFrame.src;
+        return;
+      }
+      if (cachedFrame) return;
+
+      const frame = new Image();
+      frame.decoding = 'async';
+      frame.fetchPriority = 'low';
+      frame.onload = () => {
+        if (disposed || selectedPose !== poseIndex) return;
+        displayedImage.src = frame.src;
+        currentSrc = frame.src;
+      };
+      frame.onerror = () => frames.delete(poseIndex);
+      frames.set(poseIndex, frame);
+      frame.src = src;
     };
 
     const selectPoseWithHysteresis = (directionX: number) => {
+      const previousPose = selectedPose;
       while (
         selectedPose < poses.length - 1 &&
         directionX > poseBoundaries[selectedPose] + hysteresis
@@ -88,7 +94,7 @@ export function AriaCompanion() {
       ) {
         selectedPose -= 1;
       }
-      renderPose(selectedPose);
+      if (selectedPose !== previousPose) renderPose(selectedPose);
     };
 
     const tick = (now: number) => {
@@ -134,21 +140,8 @@ export function AriaCompanion() {
       scheduleTracking();
     };
 
-    Promise.all(
-      preloadedFrames.map(
-        (image) =>
-          new Promise<void>((resolve) => {
-            if (image.complete) return resolve();
-            image.onload = () => resolve();
-            image.onerror = () => resolve();
-          }),
-      ),
-    ).then(() => {
-      if (disposed) return;
-      ready = true;
-      renderPose(centerPose);
-      scheduleTracking();
-    });
+    ready = true;
+    scheduleTracking();
 
     if (supportsMouse) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -171,9 +164,10 @@ export function AriaCompanion() {
     >
       <img
         ref={imageRef}
-        src="/aria-3d/aria_08.png"
+        src="/aria/aria_08.png"
         alt=""
         draggable={false}
+        fetchPriority="low"
         className="block h-full w-full select-none object-contain"
       />
     </div>

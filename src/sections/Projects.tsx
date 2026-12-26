@@ -168,7 +168,7 @@ export function Projects() {
                       alt="AL BEEFY mobile point-of-sale showcase with dashboard, billing, checkout, product management, reports, and thermal receipt printing screens"
                       width={1672}
                       height={941}
-                      loading="eager"
+                      loading="lazy"
                       fetchPriority="low"
                       decoding="async"
                       className="block aspect-[16/9] w-full bg-[#160d0d] object-contain lg:aspect-auto lg:h-full"
@@ -209,7 +209,7 @@ export function Projects() {
                       alt="HAYZUMI AI Council project interface showing a Council Decision, confidence and consensus analysis, provider perspectives, and executive briefing"
                       width={1672}
                       height={941}
-                      loading="eager"
+                      loading="lazy"
                       fetchPriority="low"
                       decoding="async"
                       className="block h-full w-full object-contain"

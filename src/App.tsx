@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useSmoothScroll } from './animation/useSmoothScroll';
 import { Navbar } from './components/Navbar';
 import { ScrollPortrait } from './components/ScrollPortrait';
@@ -8,10 +8,23 @@ import { About } from './sections/About';
 import { Skills } from './sections/Skills';
 import { Projects } from './sections/Projects';
 import { Contact } from './sections/Contact';
-import { HayzumiCaseStudy } from './sections/HayzumiCaseStudy';
-import { AlBeefyCaseStudy } from './sections/AlBeefyCaseStudy';
 import alBeefyImage from './assets/images/al-beefy-showcase.webp';
 import hayzumiImage from './assets/images/hayzumi-council.webp';
+
+const AlBeefyCaseStudy = lazy(() =>
+  import('./sections/AlBeefyCaseStudy').then(({ AlBeefyCaseStudy }) => ({ default: AlBeefyCaseStudy })),
+);
+const HayzumiCaseStudy = lazy(() =>
+  import('./sections/HayzumiCaseStudy').then(({ HayzumiCaseStudy }) => ({ default: HayzumiCaseStudy })),
+);
+
+function CaseStudyLoading() {
+  return (
+    <main className="grid min-h-screen place-items-center bg-[var(--color-bg)] px-6 text-sm text-[var(--color-text-muted)]" aria-busy="true">
+      Loading project…
+    </main>
+  );
+}
 
 function App() {
   useSmoothScroll();
@@ -126,10 +139,10 @@ function App() {
   }, [page, projectPath]);
 
   if (projectPath === '/projects/albeefy') {
-    return <AlBeefyCaseStudy />;
+    return <Suspense fallback={<CaseStudyLoading />}><AlBeefyCaseStudy /></Suspense>;
   }
   if (projectPath === '/projects/hayzumi') {
-    return <HayzumiCaseStudy />;
+    return <Suspense fallback={<CaseStudyLoading />}><HayzumiCaseStudy /></Suspense>;
   }
 
   return (
