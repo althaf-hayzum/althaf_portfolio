@@ -111,11 +111,11 @@ export function Hero() {
       <div
         ref={mainRef}
         data-scroll-composition="hero"
-        className="relative mx-auto flex min-h-[68svh] w-full max-w-6xl flex-col justify-start opacity-0 md:grid md:min-h-0 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-4 lg:gap-6 xl:gap-10"
+        className="relative mx-auto flex min-h-[68svh] w-full max-w-6xl flex-col justify-start opacity-0 md:grid md:min-h-0 md:grid-cols-[minmax(0,0.9fr)_auto_minmax(0,1.1fr)] md:items-center md:gap-4 lg:gap-6 xl:gap-10"
       >
         <div className="relative z-40 order-1 text-left">
           <h1
-            className="min-w-0 text-[clamp(3rem,14vw,4.5rem)] font-semibold leading-[0.8] tracking-[-0.075em] md:text-[clamp(2.5rem,5.7vw,3.75rem)] xl:text-[clamp(4.25rem,6.4vw,7.25rem)]"
+            className="min-w-0 text-[clamp(3.75rem,17vw,5.5rem)] font-bold leading-[0.83] tracking-[-0.075em] md:text-[clamp(3.5rem,7.2vw,5.5rem)] xl:text-[clamp(5rem,7.1vw,8rem)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             {site.firstName}
@@ -170,10 +170,10 @@ export function Hero() {
           </div>
 
           <h2
-            className="hero-identity-title text-center text-[clamp(2rem,5.6vw,5.75rem)] font-semibold uppercase leading-[0.82] tracking-[-0.075em] md:absolute md:left-0 md:top-1/2 md:w-full md:-translate-y-1/2 md:text-[clamp(1.65rem,3.8vw,2.6rem)] lg:text-[clamp(2.5rem,4.8vw,4.75rem)] xl:text-[clamp(2.25rem,5.6vw,5.75rem)]"
+            className="hero-identity-title text-center text-[clamp(2.75rem,11vw,5.5rem)] font-bold uppercase leading-[0.85] tracking-[-0.085em] md:absolute md:left-0 md:top-1/2 md:w-full md:-translate-y-1/2 md:text-[clamp(2.1rem,5.5vw,5.5rem)] xl:text-[clamp(3.25rem,5.6vw,6.5rem)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            {hero.tagline.split(' ').map((word, index) => (
+            {hero.tagline.split('|').map((word, index) => (
               <Fragment key={word}>
                 {index > 0 && <br />}
                 {word}

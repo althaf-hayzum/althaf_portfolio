@@ -11,11 +11,12 @@ export function Skills() {
   return (
     <section
       id="skills"
-      className="relative z-40 min-h-[300svh] border-t border-[var(--color-border-subtle)] px-6 md:px-16"
+      className="relative z-40 min-h-[300svh] border-t border-[var(--color-border-subtle)] px-4 md:px-8 xl:px-16"
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div data-scroll-composition="skills" className="absolute inset-0">
-          <p data-skills-reveal="label" className="absolute left-1/2 top-16 z-30 -translate-x-1/2 text-[10px] uppercase tracking-[0.24em] text-[var(--color-text-muted)] sm:top-20 sm:text-xs">
+          <div className="skills-glass-atmosphere pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true" />
+          <p data-skills-reveal="label" className="absolute left-1/2 top-16 z-30 -translate-x-1/2 text-sm font-bold uppercase tracking-[0.24em] text-[var(--color-text)] sm:top-20">
             Skills / Tools
           </p>
           <SkillsNetwork />

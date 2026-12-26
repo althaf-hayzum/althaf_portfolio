@@ -8,10 +8,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 const projectSlots = ['01', '02'];
 const projectTiming = {
-  headingStart: 0.25,
-  headingDuration: 0.06,
-  trackStart: 0.31,
-  trackEntry: 0.16,
+  headingStart: 0,
+  headingDuration: 0.04,
+  trackStart: 0,
+  trackEntry: 0.04,
   projectOneHold: 0.2,
   transition: 0.42,
   projectTwoHold: 0.2,
@@ -73,7 +73,7 @@ export function Projects() {
         )
         .fromTo(
           track,
-          { y: '100svh', autoAlpha: 0 },
+          { y: 16, autoAlpha: 0 },
           { y: 0, autoAlpha: 1, duration: projectTiming.trackEntry, ease: 'none' },
           projectTiming.trackStart,
         )
@@ -272,6 +272,9 @@ export function Projects() {
             })}
           </div>
         </nav>
+        <a href="#contact" className="absolute bottom-5 right-6 z-20 hidden text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] md:block">
+          Next: Contact ↓
+        </a>
       </div>
     </section>
   );

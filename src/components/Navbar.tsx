@@ -1,8 +1,14 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { site } from '../data/content';
 import SkyToggle from './ui/sky-toggle';
 
 export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const closeMenu = () => setMenuOpen(false);
+    window.addEventListener('portfolio:navigate', closeMenu);
+    return () => window.removeEventListener('portfolio:navigate', closeMenu);
+  }, []);
   const [theme, setTheme] = useState<'day' | 'night'>(() => {
     try {
       return window.localStorage.getItem('portfolio-theme') === 'day' ? 'day' : 'night';
@@ -33,24 +39,24 @@ export function Navbar() {
         className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg)]/70 to-transparent"
       />
       <nav
-        className="relative mx-auto mt-4 flex w-fit items-center gap-6 rounded-full border border-[var(--color-border-soft)] bg-[var(--color-glass)] px-4 py-2 backdrop-blur-md"
+        className="relative mx-auto mt-4 flex w-fit max-w-full items-center gap-3 rounded-full border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-3 py-2 shadow-lg backdrop-blur-md md:gap-5 md:px-4"
         aria-label="Primary"
       >
         <a
           href="#hero"
-          className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-border-soft)] text-[11px] font-semibold tracking-tight"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-soft)] text-sm font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ fontFamily: 'var(--font-display)' }}
           aria-label="Home"
         >
           AH
         </a>
 
-        <ul className="hidden items-center gap-5 text-sm text-[var(--color-text-muted)] md:flex">
+        <ul className="hidden items-center gap-4 text-base font-medium text-[var(--color-text)] lg:flex">
           {site.navLinks.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
-                className="transition-colors hover:text-[var(--color-text)]"
+                className="rounded-full px-1 py-2 transition-colors hover:text-[var(--color-text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {link.label}
               </a>
@@ -60,13 +66,35 @@ export function Navbar() {
 
         <SkyToggle checked={theme === 'night'} onChange={(isNight) => setTheme(isNight ? 'night' : 'day')} />
 
+        <button
+          type="button"
+          className="rounded-full border border-[var(--color-border-soft)] px-3 py-2 text-sm font-semibold lg:hidden"
+          aria-expanded={menuOpen}
+          aria-controls="compact-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? 'Close' : 'Menu'}
+        </button>
+
         <a
           href="#contact"
-          className="rounded-full bg-[var(--color-nav-cta-bg)] px-4 py-1.5 text-xs font-medium text-[var(--color-nav-cta-text)] transition-opacity hover:opacity-85"
+          className="inline-flex min-h-8 shrink-0 items-center rounded-full bg-[var(--color-nav-cta-bg)] px-3.5 text-xs font-semibold text-[var(--color-nav-cta-text)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"
+          onClick={() => setMenuOpen(false)}
         >
           Let's Connect
         </a>
       </nav>
+      {menuOpen && (
+        <ul id="compact-navigation" className="relative mx-auto mt-2 grid max-w-xs gap-1 rounded-2xl border border-[var(--color-border-soft)] bg-[var(--color-surface)] p-3 text-base font-medium shadow-lg lg:hidden">
+          {site.navLinks.map((link) => (
+            <li key={link.href}>
+              <a className="block rounded-xl px-4 py-2 hover:bg-[var(--color-glass)] focus-visible:outline-2" href={link.href} onClick={() => setMenuOpen(false)}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </header>
   );
 }

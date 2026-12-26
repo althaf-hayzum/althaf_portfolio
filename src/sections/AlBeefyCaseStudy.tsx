@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import type { ReactNode } from 'react';
-import alBeefyShowcaseImage from '../assets/images/al-beefy-showcase.png';
+import alBeefyShowcaseImage from '../assets/images/al-beefy-showcase.webp';
 
 const problems = [
   'Weight-based billing needs quick quantity entry.',
@@ -84,6 +84,9 @@ export function AlBeefyCaseStudy() {
         <figure className="mt-10 overflow-hidden rounded-2xl border border-[var(--color-border-soft)] bg-[var(--color-glass)] sm:mt-14 sm:rounded-3xl md:mt-16">
           <img
             src={alBeefyShowcaseImage}
+            width={1672}
+            height={941}
+            decoding="async"
             alt="AL BEEFY showcase: mobile POS dashboard, weight-based billing, checkout, product management, sales reports, and thermal receipt printer"
             className="block h-auto w-full"
           />

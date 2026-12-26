@@ -10,44 +10,12 @@ import {
   siThreedotjs,
   siTypescript,
 } from 'simple-icons';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { skillGroups } from '../data/content';
 import codexLogo from '@lobehub/icons-static-svg/icons/codex.svg';
 import openaiLogo from '@lobehub/icons-static-svg/icons/openai.svg';
 
-type Point = { x: number; y: number };
 type BrandMark = { path: string; title: string; hex: string };
-
-const categoryPoints: Record<string, Point> = {
-  design: { x: 19, y: 22 },
-  development: { x: 81, y: 22 },
-  ai: { x: 82, y: 49 },
-  motion: { x: 19, y: 61 },
-};
-
-const itemPoints: Record<string, Point[]> = {
-  design: [
-    { x: 27, y: 29 },
-    { x: 16, y: 36 },
-    { x: 29, y: 41 },
-  ],
-  development: [
-    { x: 73, y: 29 },
-    { x: 84, y: 36 },
-    { x: 71, y: 41 },
-  ],
-  ai: [
-    { x: 75, y: 63 },
-    { x: 85, y: 67 },
-    { x: 75, y: 71 },
-    { x: 85, y: 76 },
-    { x: 75, y: 81 },
-  ],
-  motion: [
-    { x: 29, y: 68 },
-    { x: 16, y: 75 },
-    { x: 30, y: 82 },
-  ],
-};
 
 const groupNumbers: Record<string, string> = {
   design: '01',
@@ -92,10 +60,6 @@ const energyStops = [
   { offset: '100%', color: '#84F8FF' },
 ];
 
-function pointStyle(point: Point) {
-  return { left: `${point.x}%`, top: `${point.y}%` };
-}
-
 function SkillIcon({ name, className }: { name: string; className: string }) {
   const mark = brandMarks[name];
   if (!mark) return null;
@@ -129,14 +93,32 @@ function SkillIcon({ name, className }: { name: string; className: string }) {
 
 function desktopNodeClass(item: string, featured = false) {
   const base =
-    'absolute z-20 -translate-x-1/2 -translate-y-1/2 inline-flex min-h-9 items-center gap-2 rounded-xl border px-2.5 py-1.5 backdrop-blur-xl shadow-[0_14px_36px_-24px_var(--color-shadow)]';
+    'skill-glass-chip relative z-20 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm font-semibold text-[var(--color-text)]';
   if (featured) {
-    return `${base} min-h-[58px] gap-2.5 rounded-2xl border-[var(--color-accent)]/45 bg-[var(--color-surface)]/90 px-3.5 text-sm font-medium tracking-[-0.03em] text-[var(--color-text)] sm:text-base`;
+    return `${base} skill-glass-chip--featured col-span-full min-h-[58px] justify-center gap-2.5 px-4 text-base font-bold tracking-[-0.03em]`;
   }
   if (item === 'GSAP') {
-    return `${base} border-[var(--color-accent)]/40 bg-[var(--color-accent)]/[0.08] text-[var(--color-accent)]`;
+    return `${base} skill-glass-chip--accent text-[var(--color-accent)]`;
   }
-  return `${base} border-[var(--color-border-soft)] bg-[var(--color-surface)]/90 text-[var(--color-text-soft)]`;
+  return base;
+}
+
+function updateSkillPointer(event: ReactPointerEvent<HTMLSpanElement>) {
+  if (event.pointerType === 'touch') return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+  const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+  event.currentTarget.style.setProperty('--skill-tilt-x', `${((0.5 - y) * 9).toFixed(2)}deg`);
+  event.currentTarget.style.setProperty('--skill-tilt-y', `${((x - 0.5) * 12).toFixed(2)}deg`);
+  event.currentTarget.style.setProperty('--skill-shine-x', `${(x * 100).toFixed(1)}%`);
+  event.currentTarget.style.setProperty('--skill-shine-y', `${(y * 100).toFixed(1)}%`);
+}
+
+function resetSkillPointer(event: ReactPointerEvent<HTMLSpanElement>) {
+  event.currentTarget.style.setProperty('--skill-tilt-x', '0deg');
+  event.currentTarget.style.setProperty('--skill-tilt-y', '0deg');
+  event.currentTarget.style.setProperty('--skill-shine-x', '22%');
+  event.currentTarget.style.setProperty('--skill-shine-y', '0%');
 }
 
 function NodeContents({ name, featured = false }: { name: string; featured?: boolean }) {
@@ -144,9 +126,9 @@ function NodeContents({ name, featured = false }: { name: string; featured?: boo
     <>
       <SkillIcon
         name={name}
-        className={featured ? 'h-7 w-7 shrink-0' : 'h-[18px] w-[18px] shrink-0'}
+        className={featured ? 'h-8 w-8 shrink-0' : 'h-6 w-6 shrink-0'}
       />
-      <span data-skill-item="" className={featured ? 'text-[11px] leading-tight sm:text-xs' : 'text-[9px] leading-tight'}>
+      <span data-skill-item="" className={featured ? 'text-base font-bold leading-tight' : 'text-sm font-semibold leading-tight'}>
         {name}
       </span>
     </>
@@ -154,9 +136,9 @@ function NodeContents({ name, featured = false }: { name: string; featured?: boo
 }
 
 /**
- * Desktop skill objects are placed around an invisible elliptical orbit.
- * There is no SVG path or connecting geometry; the center stays open for
- * the one persistent portrait. Mobile uses compact grouped cards instead.
+ * Desktop skill groups occupy four grid zones around the persistent portrait.
+ * The empty center column protects the portrait and the card grid prevents
+ * collisions. Mobile keeps its compact grouped-card layout.
  */
 export function SkillsNetwork() {
   return (
@@ -207,7 +189,7 @@ export function SkillsNetwork() {
           )}
         </defs>
         {skillConnections.map(({ groupId, name }, index) => (
-          <g key={`desktop-${name}`} className="hidden sm:block">
+          <g key={`desktop-${name}`} className="hidden md:block">
             <path
               data-skill-branch=""
               data-skill-connection-group={groupId}
@@ -274,7 +256,7 @@ export function SkillsNetwork() {
           </g>
         ))}
         {skillGroups.map((group) => (
-          <g key={`mobile-${group.id}`} className="sm:hidden">
+          <g key={`mobile-${group.id}`} className="md:hidden">
             <path
               data-skill-branch=""
               data-skill-connection-group={group.id}
@@ -342,49 +324,51 @@ export function SkillsNetwork() {
         ))}
       </svg>
 
-      <div className="absolute inset-0 hidden sm:block" aria-label="Skills around the portrait" data-skills-layout="desktop">
-        {skillGroups.map((group) => {
-          const points = itemPoints[group.id];
-          return (
-            <div key={group.id}>
-              <span
+      <div className="absolute inset-0 z-20 hidden md:block" aria-label="Skills around the portrait" data-skills-layout="desktop">
+        <div className="skill-orbit-grid">
+          {skillGroups.map((group) => (
+            <section key={group.id} className={`skill-cluster skill-cluster--${group.id}`} aria-label={`${group.label} skills`}>
+              <h3
                 data-skill-node=""
-                className="absolute z-10 -translate-x-1/2 -translate-y-1/2 text-[9px] uppercase tracking-[0.2em] text-[var(--color-text-muted)] sm:text-[10px]"
-                style={pointStyle(categoryPoints[group.id])}
+                className="skill-cluster-title text-sm font-bold uppercase tracking-[0.16em] text-[var(--color-text)]"
               >
                 {groupNumbers[group.id]} / {group.label}
-              </span>
+              </h3>
 
-              {group.featured && (
-                <span
-                  data-skill-node=""
-                  className={`${desktopNodeClass(group.featured, true)} -translate-x-1/2 -translate-y-1/2`}
-                  style={pointStyle({ x: 82, y: 56 })}
-                  aria-label={group.featured}
-                  data-skill-link={group.featured}
-                >
-                  <NodeContents name={group.featured} featured />
-                </span>
-              )}
+              <div className="skill-cluster-grid">
+                {group.featured && (
+                  <span
+                    data-skill-node=""
+                    className={desktopNodeClass(group.featured, true)}
+                    aria-label={group.featured}
+                    data-skill-link={group.featured}
+                    onPointerMove={updateSkillPointer}
+                    onPointerLeave={resetSkillPointer}
+                  >
+                    <NodeContents name={group.featured} featured />
+                  </span>
+                )}
 
-              {group.items.map((item, index) => (
-                <span
-                  key={item}
-                  data-skill-node=""
-                  className={`${desktopNodeClass(item)} -translate-x-1/2 -translate-y-1/2`}
-                  style={pointStyle(points[index])}
-                  aria-label={item}
-                  data-skill-link={item}
-                >
-                  <NodeContents name={item} />
-                </span>
-              ))}
-            </div>
-          );
-        })}
+                {group.items.map((item) => (
+                  <span
+                    key={item}
+                    data-skill-node=""
+                    className={desktopNodeClass(item)}
+                    aria-label={item}
+                    data-skill-link={item}
+                    onPointerMove={updateSkillPointer}
+                    onPointerLeave={resetSkillPointer}
+                  >
+                    <NodeContents name={item} />
+                  </span>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
 
-      <div className="absolute inset-0 sm:hidden" aria-label="Skills around the portrait" data-skills-layout="mobile">
+      <div className="absolute inset-0 md:hidden" aria-label="Skills around the portrait" data-skills-layout="mobile">
         {skillGroups.map((group) => (
           <article
             key={group.id}
@@ -415,7 +399,7 @@ export function SkillsNetwork() {
                 className="mt-2 flex items-center gap-2 text-[11px] font-medium leading-tight tracking-[-0.04em] text-[var(--color-text)]"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
-                <SkillIcon name={group.featured} className="h-5 w-5 shrink-0" />
+              <SkillIcon name={group.featured} className="h-6 w-6 shrink-0" />
                 {group.featured}
               </p>
             )}
@@ -426,13 +410,13 @@ export function SkillsNetwork() {
                   key={item}
                   data-skill-item=""
                   data-skill-link={item}
-                  className={`inline-flex max-w-full items-center gap-1 rounded-md border px-1.5 py-1 text-[8px] leading-tight ${
+                  className={`inline-flex max-w-full items-center gap-1 rounded-md border px-1.5 py-1 text-xs leading-tight ${
                     item === 'GSAP'
                       ? 'border-[var(--color-accent)]/35 bg-[var(--color-accent)]/[0.08] text-[var(--color-accent)]'
                       : 'border-[var(--color-border-subtle)] bg-[var(--color-glass)] text-[var(--color-text-soft)]'
                   }`}
                 >
-                  <SkillIcon name={item} className="h-3 w-3 shrink-0" />
+                  <SkillIcon name={item} className="h-4 w-4 shrink-0" />
                   <span>{item}</span>
                 </li>
               ))}

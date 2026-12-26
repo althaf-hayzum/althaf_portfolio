@@ -10,8 +10,8 @@ export const site = {
   lastName: 'Hayzum',
   navLinks: [
     { label: 'Home', href: '#hero' },
-    { label: "What I'm Great At", href: '#great-at' },
-    { label: 'About', href: '#about' },
+    { label: 'Expertise', href: '#great-at' },
+    { label: 'About Me', href: '#about' },
     { label: 'Skills', href: '#skills' },
     { label: 'Projects', href: '#projects' },
     { label: 'Contact', href: '#contact' },
@@ -20,7 +20,7 @@ export const site = {
 };
 
 export const hero = {
-  tagline: 'DIGITAL RESEARCH ALCHEMIST',
+  tagline: 'Digital|Researcher',
   supportingLine:
     'I design interfaces, build digital experiences, and explore AI to turn ideas into things people can actually use.',
   ctaLabel: 'Explore My Work',

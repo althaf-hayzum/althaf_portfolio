@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import portraitSrc from '../assets/images/portrait.png';
 import { AriaCompanion } from './AriaCompanion';
 import {
   scrollPortraitWaypoints,
@@ -291,7 +290,7 @@ export function ScrollPortrait() {
         const portraitCenter = { x: width / 2, y: height / 2 };
         const portraitHalfWidth = (portraitCard.offsetWidth * portraitScale) / 2;
         const portraitHalfHeight = (portraitCard.offsetHeight * portraitScale) / 2;
-        const mobile = window.matchMedia('(max-width: 639px)').matches;
+        const mobile = window.matchMedia('(max-width: 767px)').matches;
         const mode = mobile ? 'mobile' : 'desktop';
 
         const edgePoint = (
@@ -464,7 +463,7 @@ export function ScrollPortrait() {
         skillFlowWindow = { start: Infinity, end: -Infinity };
         layoutSkillConnections();
 
-        const skillMode = window.matchMedia('(max-width: 639px)').matches
+        const skillMode = window.matchMedia('(max-width: 767px)').matches
           ? 'mobile'
           : 'desktop';
         skillFlowTimeline = gsap.timeline({
@@ -764,7 +763,7 @@ export function ScrollPortrait() {
             );
 
             if (waypoint.sectionId === 'skills') {
-              const mode = window.matchMedia('(max-width: 639px)').matches
+              const mode = window.matchMedia('(max-width: 767px)').matches
                 ? 'mobile'
                 : 'desktop';
               const skillsRevealStart = portraitTweenStart + portraitTweenDuration;
@@ -900,13 +899,17 @@ export function ScrollPortrait() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed left-1/2 top-[60%] z-30 -translate-x-1/2 -translate-y-1/2 md:top-1/2">
+    <div className="pointer-events-none fixed left-1/2 top-[64%] z-30 -translate-x-1/2 -translate-y-1/2 md:top-1/2">
       <div ref={portraitRef} className="will-change-transform">
         <div className="relative inline-block align-top">
           <div data-portrait-card="" className="relative aspect-[3/4] max-h-[450px] w-[min(36vw,280px)] overflow-hidden rounded-2xl border border-[var(--color-border-soft)] shadow-2xl shadow-[var(--color-shadow)] sm:w-[min(32vw,300px)]">
             <img
-              src={portraitSrc}
+              src="/portrait.webp"
               alt="Portrait of Althaf Hayzum"
+              width={1087}
+              height={1446}
+              fetchPriority="high"
+              decoding="async"
               className="block h-full w-full object-cover"
             />
           </div>

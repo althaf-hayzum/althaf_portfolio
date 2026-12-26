@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import hayzumiCouncilImage from '../assets/images/hayzumi-council.png';
+import hayzumiCouncilImage from '../assets/images/hayzumi-council.webp';
 
 const features = [
   'Multi-model perspectives',
@@ -76,6 +76,9 @@ export function HayzumiCaseStudy() {
           <figure className="overflow-hidden rounded-2xl border border-[var(--color-border-soft)] bg-[var(--color-glass)] sm:rounded-3xl">
             <img
               src={hayzumiCouncilImage}
+              width={1672}
+              height={941}
+              decoding="async"
               alt="Hayzumi AI Council interface showing a council decision, consensus confidence, executive briefing, provider perspectives, and question input"
               className="block h-auto w-full"
             />

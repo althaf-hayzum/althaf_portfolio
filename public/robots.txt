@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# TODO: Add a Sitemap directive after the production domain is confirmed.
+Sitemap: https://althaf-portfolio-five.vercel.app/sitemap.xml

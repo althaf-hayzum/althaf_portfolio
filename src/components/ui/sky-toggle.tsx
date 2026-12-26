@@ -47,7 +47,7 @@ export default function SkyToggle({ checked, onChange }: SkyToggleProps) {
 
 const StyledWrapper = styled.div`
   .theme-switch {
-    --toggle-size: clamp(15px, 1.4vw, 18px);
+    --toggle-size: 12px;
     --container-width: 5.625em;
     --container-height: 2.5em;
     --container-radius: 6.25em;
@@ -65,7 +65,7 @@ const StyledWrapper = styled.div`
     --transition: 0.5s cubic-bezier(0, -0.02, 0.4, 1.25);
     --circle-transition: 0.3s cubic-bezier(0, -0.02, 0.35, 1.17);
     display: flex;
-    min-height: 44px;
+    min-height: 40px;
     align-items: center;
     cursor: pointer;
     position: relative;
