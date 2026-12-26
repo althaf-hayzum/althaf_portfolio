@@ -293,59 +293,54 @@ body {
   --skill-shine-x: 22%;
   --skill-shine-y: 0%;
   isolation: isolate;
-  transform: perspective(760px) rotateX(var(--skill-tilt-x)) rotateY(var(--skill-tilt-y)) translateZ(5px);
+  transform: perspective(900px) rotateX(var(--skill-tilt-x)) rotateY(var(--skill-tilt-y)) translateZ(1px);
   transform-style: preserve-3d;
-  border-color: color-mix(in srgb, var(--color-text) 24%, transparent);
+  border-color: color-mix(in srgb, var(--color-text) 14%, transparent);
   background: linear-gradient(145deg,
-    color-mix(in srgb, var(--color-surface-raised) 68%, transparent),
-    color-mix(in srgb, var(--color-surface) 44%, transparent));
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  backdrop-filter: blur(18px) saturate(155%);
+    color-mix(in srgb, var(--color-surface-raised) 64%, transparent),
+    color-mix(in srgb, var(--color-surface) 42%, transparent));
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
   box-shadow:
-    0 15px 26px -21px var(--color-shadow),
-    0 0 20px -17px color-mix(in srgb, var(--color-accent) 52%, transparent),
-    inset 1px 1px 0 rgba(255, 255, 255, 0.74),
-    inset -1px -1px 0 rgba(40, 43, 48, 0.12),
-    inset 0 8px 20px -18px rgba(255, 255, 255, 0.76);
+    0 8px 20px -17px var(--color-shadow),
+    0 0 16px -15px color-mix(in srgb, var(--color-accent) 34%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
   transition:
-    transform 320ms cubic-bezier(0.2, 0.76, 0.24, 1),
-    box-shadow 320ms ease,
-    border-color 320ms ease,
-    background-color 320ms ease;
-  will-change: transform;
+    transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease,
+    background 260ms ease;
 }
 
 .skill-glass-chip::before {
   position: absolute;
-  z-index: -1;
-  inset: 3px 2px -7px;
-  border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  z-index: 0;
+  inset: 0;
+  border: 1px solid transparent;
   border-radius: inherit;
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--color-surface-raised) 70%, transparent),
-    color-mix(in srgb, var(--color-surface) 92%, #000 8%));
-  box-shadow: 0 8px 13px -11px var(--color-shadow);
+  border-top-color: rgba(255, 255, 255, 0.58);
+  border-left-color: rgba(255, 255, 255, 0.26);
+  background:
+    radial-gradient(ellipse 90% 72% at var(--skill-shine-x) var(--skill-shine-y), rgba(255, 255, 255, 0.28), transparent 68%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.15), transparent 48%, rgba(255, 255, 255, 0.025));
   content: '';
   pointer-events: none;
-  transform: translateZ(-8px);
 }
 
 .skill-glass-chip::after {
   position: absolute;
   z-index: 0;
   inset: 0;
-  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: inherit;
   background-image:
-    radial-gradient(ellipse 82% 72% at var(--skill-shine-x) var(--skill-shine-y), rgba(255, 255, 255, 0.46), transparent 58%),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.2), transparent 42%, rgba(255, 255, 255, 0.045)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
-  background-size: auto, auto, 110px 110px;
+  background-size: 110px 110px;
   content: '';
   mix-blend-mode: soft-light;
-  opacity: 0.42;
+  opacity: 0.08;
   pointer-events: none;
-  transition: opacity 320ms ease;
+  transition: opacity 260ms ease;
 }
 
 .skill-glass-chip > * {
@@ -354,41 +349,38 @@ body {
 }
 
 .skill-glass-chip--featured {
-  border-color: color-mix(in srgb, var(--color-accent) 56%, rgba(255, 255, 255, 0.5));
+  border-color: color-mix(in srgb, var(--color-accent) 28%, rgba(255, 255, 255, 0.42));
   box-shadow:
-    0 18px 30px -23px var(--color-shadow),
-    0 0 26px -18px color-mix(in srgb, var(--color-accent) 66%, transparent),
-    inset 1px 1px 0 rgba(255, 255, 255, 0.82),
-    inset -1px -1px 0 rgba(40, 43, 48, 0.12),
-    inset 0 8px 22px -18px rgba(255, 255, 255, 0.8);
+    0 9px 22px -18px var(--color-shadow),
+    0 0 20px -16px color-mix(in srgb, var(--color-accent) 42%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .skill-glass-chip--accent {
-  border-color: color-mix(in srgb, var(--color-accent) 48%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
 .skill-glass-chip:hover {
   z-index: 5;
-  border-color: color-mix(in srgb, var(--color-text) 48%, transparent);
+  border-color: color-mix(in srgb, var(--color-text) 28%, transparent);
   box-shadow:
-    0 20px 30px -20px var(--color-shadow),
-    0 0 24px -16px color-mix(in srgb, var(--color-accent) 60%, transparent),
-    inset 1px 1px 0 rgba(255, 255, 255, 0.84),
-    inset -1px -1px 0 rgba(40, 43, 48, 0.1);
-  transform: perspective(760px) translateY(-5px) translateZ(14px) rotateX(var(--skill-tilt-x)) rotateY(var(--skill-tilt-y));
+    0 12px 26px -19px var(--color-shadow),
+    0 0 18px -14px color-mix(in srgb, var(--color-accent) 44%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+  transform: perspective(900px) translateY(-3px) translateZ(5px) rotateX(var(--skill-tilt-x)) rotateY(var(--skill-tilt-y));
 }
 
-.skill-glass-chip:hover::after { opacity: 0.65; }
+.skill-glass-chip:hover::after { opacity: 0.12; }
 
 .skill-glass-chip:active {
   box-shadow:
-    0 5px 10px -8px var(--color-shadow),
-    inset 0 2px 7px rgba(28, 32, 38, 0.14),
-    inset 1px 1px 0 rgba(255, 255, 255, 0.56);
-  transform: perspective(760px) translateY(1px) translateZ(-2px) scale(0.985) rotateX(var(--skill-tilt-x)) rotateY(var(--skill-tilt-y));
+    0 3px 8px -7px var(--color-shadow),
+    inset 0 1px 4px rgba(28, 32, 38, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  transform: perspective(900px) translateY(0) translateZ(-1px) scale(0.99) rotateX(var(--skill-tilt-x)) rotateY(var(--skill-tilt-y));
 }
-
-.skill-glass-chip:active::before { inset: 1px 2px -3px; }
 
 /* Portrait tablets keep the radial grouping, with wider single-column glass controls. */
 @media (min-width: 768px) and (max-width: 900px) and (min-height: 780px) {
