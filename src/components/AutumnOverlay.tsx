@@ -31,6 +31,31 @@ export const dayPalettes = [
 ];
 
 const spriteSets = new Map<boolean, HTMLCanvasElement[][]>();
+let grainTile: HTMLCanvasElement | undefined;
+
+function getGrainTile() {
+  if (grainTile) return grainTile;
+  const tile = document.createElement('canvas');
+  tile.width = 128;
+  tile.height = 128;
+  const ctx = tile.getContext('2d');
+  if (!ctx) return tile;
+
+  const noise = ctx.createImageData(tile.width, tile.height);
+  let seed = 1357;
+  for (let i = 0; i < noise.data.length; i += 4) {
+    seed = (seed * 16807) % 2147483647;
+    const light = seed % 2 === 0;
+    const value = light ? 255 : 0;
+    noise.data[i] = value;
+    noise.data[i + 1] = value;
+    noise.data[i + 2] = value;
+    noise.data[i + 3] = light ? 36 : 32;
+  }
+  ctx.putImageData(noise, 0, 0);
+  grainTile = tile;
+  return tile;
+}
 
 export function getLeafSprites(isDay: boolean) {
   const cached = spriteSets.get(isDay);
@@ -90,15 +115,13 @@ export function makeLeafSprite(palette: string[], depth: number) {
   sheen.addColorStop(1, 'rgba(255,220,160,0)');
   ctx.fillStyle = sheen;
   ctx.fillRect(-110, -150, 220, 270);
-  // Deterministic flecks give the surface a fine, natural texture.
-  let seed = 1357;
-  for (let i = 0; i < 2800; i++) {
-    seed = (seed * 16807) % 2147483647;
-    const x = (seed / 2147483647) * 220 - 110;
-    seed = (seed * 16807) % 2147483647;
-    const y = (seed / 2147483647) * 270 - 150;
-    ctx.fillStyle = i % 2 ? 'rgba(255,224,166,0.14)' : 'rgba(65,28,9,0.13)';
-    ctx.fillRect(x, y, 1.2, 1.2);
+  // Reuse one fine noise tile instead of issuing thousands of tiny draw calls.
+  const grain = ctx.createPattern(getGrainTile(), 'repeat');
+  if (grain) {
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = grain;
+    ctx.fillRect(-110, -150, 220, 270);
+    ctx.globalAlpha = 1;
   }
   ctx.lineCap = 'round';
   for (let i = 0; i < 8; i++) {
@@ -281,6 +304,18 @@ export function AutumnOverlay() {
       ctx.clearRect(0, 0, width, height);
       if (!motion.matches && !document.hidden) frame = requestAnimationFrame(draw);
     };
+    const pauseForTransition = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = 0;
+      ctx.clearRect(0, 0, width, height);
+    };
+    const resumeAfterTransition = () => {
+      if (!motion.matches && !document.hidden && !frame) {
+        lastTime = 0;
+        frame = requestAnimationFrame(draw);
+      }
+    };
     resize();
     sync();
     window.addEventListener('resize', resize);
@@ -289,6 +324,8 @@ export function AutumnOverlay() {
     window.addEventListener('blur', resetPointer);
     document.addEventListener('visibilitychange', sync);
     motion.addEventListener('change', sync);
+    window.addEventListener('portfolio:transitionstart', pauseForTransition);
+    window.addEventListener('portfolio:transitionend', resumeAfterTransition);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
@@ -298,6 +335,8 @@ export function AutumnOverlay() {
       themeObserver.disconnect();
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', sync);
+      window.removeEventListener('portfolio:transitionstart', pauseForTransition);
+      window.removeEventListener('portfolio:transitionend', resumeAfterTransition);
     };
   }, []);
 

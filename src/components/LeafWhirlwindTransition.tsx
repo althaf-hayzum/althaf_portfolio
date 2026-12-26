@@ -134,6 +134,7 @@ export function LeafWhirlwindTransition() {
       ctx.clearRect(0, 0, width, height);
       active = false;
       timeline = undefined;
+      window.dispatchEvent(new Event('portfolio:transitionend'));
     };
     const transition = (url: string, pop: boolean) => {
       if (active) return;
@@ -143,6 +144,7 @@ export function LeafWhirlwindTransition() {
         return;
       }
       active = true;
+      window.dispatchEvent(new Event('portfolio:transitionstart'));
       try {
         prepare();
         canvas.style.visibility = 'visible';
