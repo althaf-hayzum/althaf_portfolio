@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { dayPalettes, makeLeafSprite, palettes } from './AutumnOverlay';
+import { getLeafSprites } from './AutumnOverlay';
 
 type WhirlLeaf = {
   x: number;
@@ -52,8 +52,7 @@ export function LeafWhirlwindTransition() {
       isDay = document.documentElement.dataset.theme === 'day';
       const theme = isDay ? 'day' : 'night';
       if (theme !== spriteTheme) {
-        sprites = [0, 1, 2].map(depth => (isDay ? dayPalettes : palettes)
-          .map(palette => makeLeafSprite(palette, depth)));
+        sprites = getLeafSprites(isDay);
         spriteTheme = theme;
       }
       const mobile = width < 768;

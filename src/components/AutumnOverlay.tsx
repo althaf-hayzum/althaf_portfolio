@@ -30,6 +30,19 @@ export const dayPalettes = [
   ['#a51f26', '#3b1015', '#f16a56'],
 ];
 
+const spriteSets = new Map<boolean, HTMLCanvasElement[][]>();
+
+export function getLeafSprites(isDay: boolean) {
+  const cached = spriteSets.get(isDay);
+  if (cached) return cached;
+  const colors = isDay ? dayPalettes : palettes;
+  const sprites = [0, 1, 2].map((depth) =>
+    colors.map((palette) => makeLeafSprite(palette, depth)),
+  );
+  spriteSets.set(isDay, sprites);
+  return sprites;
+}
+
 // A folded, lobed leaf with a lit ridge, branching veins and surface grain.
 // Cache the artwork so the animation never redraws its details.
 export function makeLeafSprite(palette: string[], depth: number) {
@@ -137,11 +150,8 @@ export function AutumnOverlay() {
     const compact = window.matchMedia('(max-width: 767px)');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
-    const makeSprites = (colors: string[][]) => [0, 1, 2].map((depth) =>
-      colors.map((palette) => makeLeafSprite(palette, depth)));
     let isDay = document.documentElement.dataset.theme === 'day';
-    let sprites = makeSprites(isDay ? dayPalettes : palettes);
-    const spriteCache = new Map([[isDay, sprites]]);
+    let sprites = getLeafSprites(isDay);
     let pointerX = 0;
     let pointerY = 0;
     let targetX = 0;
@@ -162,8 +172,7 @@ export function AutumnOverlay() {
       const nextDay = document.documentElement.dataset.theme === 'day';
       if (nextDay === isDay) return;
       isDay = nextDay;
-      sprites = spriteCache.get(isDay) ?? makeSprites(isDay ? dayPalettes : palettes);
-      spriteCache.set(isDay, sprites);
+      sprites = getLeafSprites(isDay);
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let width = 0;
