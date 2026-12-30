@@ -15,8 +15,11 @@ type WhirlLeaf = {
   depth: number;
 };
 
+type CanvasQuality = { width: number; height: number; ratio: number };
+
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const smooth = (n: number) => n * n * (3 - 2 * n);
+const getDeviceMemory = () => (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8;
 
 export function LeafWhirlwindTransition() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -35,6 +38,12 @@ export function LeafWhirlwindTransition() {
     let spriteTheme = '';
     let lastUrl = '';
     let isDay = false;
+    let qualityScale = 1;
+    let slowFrameBatches = 0;
+    let frameTotal = 0;
+    let frameCount = 0;
+    let previousFrame = 0;
+    let lastQuality: CanvasQuality = { width: 0, height: 0, ratio: 0 };
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const previousRestoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
@@ -42,10 +51,19 @@ export function LeafWhirlwindTransition() {
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const area = width * height;
+      const memory = getDeviceMemory();
+      const cores = navigator.hardwareConcurrency || 8;
+      const pixelBudget = Math.min(3_200_000, memory <= 4 ? 1_500_000 : cores <= 4 ? 2_200_000 : 3_200_000);
+      const ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, 1.6, Math.sqrt(pixelBudget / Math.max(area, 1))) * qualityScale);
+      const pixelWidth = Math.max(1, Math.round(width * ratio));
+      const pixelHeight = Math.max(1, Math.round(height * ratio));
+      if (lastQuality.width !== pixelWidth || lastQuality.height !== pixelHeight || lastQuality.ratio !== ratio) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        lastQuality = { width: pixelWidth, height: pixelHeight, ratio };
+      }
     };
     const prepare = () => {
       resize();
@@ -55,29 +73,31 @@ export function LeafWhirlwindTransition() {
         sprites = getLeafSprites(isDay);
         spriteTheme = theme;
       }
-      const mobile = width < 768;
-      const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
+      const memory = getDeviceMemory();
+      const cores = navigator.hardwareConcurrency || 8;
+      const maxLeaves = memory <= 4 || cores <= 4 ? 620 : width < 768 ? 420 : 1320;
+      const targetLeaves = Math.max(180, Math.min(maxLeaves, Math.ceil(width * height / 1200)));
       // A jittered grid supplies the dense middle of the gust. Larger leaves
       // overlap the grid while a few foreground leaves pass close to the lens.
-      const cell = mobile || lowPower ? 34 : 38;
-      const cols = Math.ceil(width / cell);
-      const rows = Math.ceil(height / cell);
-      leaves = [];
-      for (let row = -1; row <= rows; row++) {
-        for (let col = -1; col <= cols; col++) {
+      const cols = Math.ceil(Math.sqrt(targetLeaves * width / Math.max(height, 1)));
+      const rows = Math.ceil(targetLeaves / cols);
+      let index = 0;
+      for (let row = 0; row < rows && index < targetLeaves; row++) {
+        for (let col = 0; col < cols && index < targetLeaves; col++) {
           const depth = Math.random() < 0.28 ? 2 : Math.random() < 0.55 ? 1 : 0;
-          leaves.push({
-            x: (col + 0.5 + (Math.random() - 0.5) * 0.45) * cell,
-            y: (row + 0.5 + (Math.random() - 0.5) * 0.45) * cell,
-            size: (depth === 2 ? 75 : depth === 1 ? 60 : 45) * (0.82 + Math.random() * 0.36),
-            angle: Math.random() * Math.PI * 2,
-            phase: Math.random() * Math.PI * 2,
-            delay: Math.random() * 0.28,
-            color: Math.floor(Math.random() * 4),
-            depth,
-          });
+          const leaf = leaves[index] || (leaves[index] = { x: 0, y: 0, size: 0, angle: 0, phase: 0, delay: 0, color: 0, depth: 0 });
+          leaf.x = (col + 0.5 + (Math.random() - 0.5) * 0.45) * width / cols;
+          leaf.y = (row + 0.5 + (Math.random() - 0.5) * 0.45) * height / rows;
+          leaf.size = (depth === 2 ? 75 : depth === 1 ? 60 : 45) * (0.82 + Math.random() * 0.36);
+          leaf.angle = Math.random() * Math.PI * 2;
+          leaf.phase = Math.random() * Math.PI * 2;
+          leaf.delay = Math.random() * 0.28;
+          leaf.color = Math.floor(Math.random() * 4);
+          leaf.depth = depth;
+          index += 1;
         }
       }
+      leaves.length = index;
       leaves.sort((a, b) => a.depth - b.depth);
     };
     const paint = (progress: number) => {
@@ -133,6 +153,7 @@ export function LeafWhirlwindTransition() {
       canvas.style.pointerEvents = 'none';
       ctx.clearRect(0, 0, width, height);
       active = false;
+      previousFrame = 0;
       timeline = undefined;
       window.dispatchEvent(new Event('portfolio:transitionend'));
     };
@@ -144,6 +165,10 @@ export function LeafWhirlwindTransition() {
         return;
       }
       active = true;
+      frameTotal = 0;
+      frameCount = 0;
+      previousFrame = 0;
+      slowFrameBatches = 0;
       window.dispatchEvent(new Event('portfolio:transitionstart'));
       try {
         prepare();
@@ -151,6 +176,21 @@ export function LeafWhirlwindTransition() {
         canvas.style.pointerEvents = 'auto';
         const clock = { progress: 0 };
         const render = () => {
+          const now = performance.now();
+          if (previousFrame) frameTotal += now - previousFrame;
+          previousFrame = now;
+          frameCount += 1;
+          if (frameCount >= 30) {
+            const average = frameTotal / frameCount;
+            slowFrameBatches = average > 22 ? slowFrameBatches + 1 : Math.max(0, slowFrameBatches - 1);
+            frameTotal = 0;
+            frameCount = 0;
+            if (slowFrameBatches >= 3 && qualityScale > 0.72) {
+              qualityScale *= 0.85;
+              slowFrameBatches = 0;
+              resize();
+            }
+          }
           paint(clock.progress);
           if (active) frame = requestAnimationFrame(render);
         };

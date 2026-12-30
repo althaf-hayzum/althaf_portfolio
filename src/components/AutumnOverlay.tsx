@@ -17,6 +17,8 @@ type Leaf = {
   spinVelocity: number;
 };
 
+const getDeviceMemory = () => (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8;
+
 export const palettes = [
   ['#eea343', '#873e17', '#ffe0a0'],
   ['#db6139', '#752819', '#ffb778'],
@@ -173,6 +175,7 @@ export function AutumnOverlay() {
     const compact = window.matchMedia('(max-width: 767px)');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
+    let intersectsViewport = false;
     let isDay = document.documentElement.dataset.theme === 'day';
     let sprites = getLeafSprites(isDay);
     let pointerX = 0;
@@ -202,7 +205,16 @@ export function AutumnOverlay() {
     let height = 0;
     let leaves: Leaf[] = [];
     let frame = 0;
+    let transitionActive = false;
     let lastTime = 0;
+    let qualityScale = 1;
+    let slowFrameBatches = 0;
+    let frameTotal = 0;
+    let frameCount = 0;
+    let previousFrame = 0;
+    let lastCanvasWidth = 0;
+    let lastCanvasHeight = 0;
+    let lastRatio = 0;
     const random = (min: number, max: number) => min + Math.random() * (max - min);
     const createLeaf = (initial: boolean): Leaf => {
       const roll = Math.random();
@@ -227,18 +239,44 @@ export function AutumnOverlay() {
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const ratio = Math.min(window.devicePixelRatio || 1, compact.matches ? 2 : 2.5);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const area = width * height;
+      const memory = getDeviceMemory();
+      const cores = navigator.hardwareConcurrency || 8;
+      const pixelBudget = Math.min(3_000_000, memory <= 4 ? 1_400_000 : cores <= 4 ? 2_100_000 : 3_000_000);
+      const ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, compact.matches ? 1.5 : 1.8, Math.sqrt(pixelBudget / Math.max(area, 1))) * qualityScale);
+      const pixelWidth = Math.max(1, Math.round(width * ratio));
+      const pixelHeight = Math.max(1, Math.round(height * ratio));
+      if (pixelWidth !== lastCanvasWidth || pixelHeight !== lastCanvasHeight || ratio !== lastRatio) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        lastCanvasWidth = pixelWidth;
+        lastCanvasHeight = pixelHeight;
+        lastRatio = ratio;
+      }
       const budget = compact.matches ? 5 : lowPower ? 8 : 13;
       const count = Math.max(5, Math.round(budget * random(0.8, 1.1)));
       leaves = Array.from({ length: count }, () => createLeaf(true));
       leaves.sort((a, b) => a.depth - b.depth);
     };
     const draw = (time: number) => {
+      if (!intersectsViewport || document.hidden) { frame = 0; return; }
       const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
       lastTime = time;
+      if (previousFrame) frameTotal += time - previousFrame;
+      previousFrame = time;
+      frameCount += 1;
+      if (frameCount >= 45) {
+        const average = frameTotal / frameCount;
+        slowFrameBatches = average > 22 ? slowFrameBatches + 1 : Math.max(0, slowFrameBatches - 1);
+        frameTotal = 0;
+        frameCount = 0;
+        if (slowFrameBatches >= 3 && qualityScale > 0.72) {
+          qualityScale *= 0.85;
+          slowFrameBatches = 0;
+          resize();
+        }
+      }
       const ease = 1 - Math.exp(-dt * 3);
       pointerX += (targetX - pointerX) * ease;
       pointerY += (targetY - pointerY) * ease;
@@ -298,24 +336,45 @@ export function AutumnOverlay() {
     };
     const sync = () => {
       cancelAnimationFrame(frame);
+      frame = 0;
       lastTime = 0;
+      previousFrame = 0;
+      frameTotal = 0;
+      frameCount = 0;
       pointerX = pointerY = targetX = targetY = 0;
       cursorActive = false;
       ctx.clearRect(0, 0, width, height);
-      if (!motion.matches && !document.hidden) frame = requestAnimationFrame(draw);
+      if (!motion.matches && !document.hidden && !transitionActive && intersectsViewport && !frame) frame = requestAnimationFrame(draw);
     };
     const pauseForTransition = () => {
+      transitionActive = true;
       cancelAnimationFrame(frame);
       frame = 0;
       lastTime = 0;
       ctx.clearRect(0, 0, width, height);
     };
     const resumeAfterTransition = () => {
-      if (!motion.matches && !document.hidden && !frame) {
+      transitionActive = false;
+      if (!motion.matches && !document.hidden && intersectsViewport && !frame) {
         lastTime = 0;
         frame = requestAnimationFrame(draw);
       }
     };
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      intersectsViewport = entry.isIntersecting && entry.intersectionRatio > 0;
+      if (!intersectsViewport) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        lastTime = 0;
+        previousFrame = 0;
+        ctx.clearRect(0, 0, width, height);
+      } else if (!motion.matches && !document.hidden && !transitionActive && !frame) {
+        lastTime = 0;
+        previousFrame = 0;
+        frame = requestAnimationFrame(draw);
+      }
+    }, { threshold: 0 });
+    visibilityObserver.observe(canvas);
     resize();
     sync();
     window.addEventListener('resize', resize);
@@ -333,6 +392,7 @@ export function AutumnOverlay() {
       document.documentElement.removeEventListener('pointerleave', resetPointer);
       window.removeEventListener('blur', resetPointer);
       themeObserver.disconnect();
+      visibilityObserver.disconnect();
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', sync);
       window.removeEventListener('portfolio:transitionstart', pauseForTransition);
