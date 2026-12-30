@@ -38,24 +38,30 @@
 | Main JS gzip | 166.56 KB | 167.20 KB | Build output; small increase from adaptive logic |
 | Main CSS raw / gzip | 70.78 / 13.09 KB | 70.81 / 13.11 KB | No CSS source edits; build output differs slightly |
 | Case study chunks raw | 8.39 / 11.58 KB | 8.39 / 11.58 KB | Still split |
-| LCP, INP, CLS, TBT | Not measured | Not measured | Browser profiling unavailable in this turn |
-| Frame intervals / long tasks | Not measured | Not measured | No browser Performance trace available |
+| LCP | Not measured | 1.81 s | Chrome DevTools local metrics on this laptop and current connection; hero portrait image was the LCP element |
+| INP | Not measured | 64 ms | Chrome DevTools local metrics after mobile-menu interactions; local interaction sample, not field data |
+| CLS | Not measured | 0.01 | Chrome DevTools local metrics after mobile-menu interactions |
+| Frame intervals / long tasks | Not measured | Not measured | Browser was accessible, but no controlled Performance trace was captured for the leaf transition |
 | Heap / GPU memory | Not measured | Not measured | No browser Memory trace or physical device available |
-| Mobile / desktop live viewport visual check | Not performed | Not performed | Browser access unavailable in this turn |
+| Mobile visual check | Not performed | 390 px wide responsive emulation reviewed | Contact flow and navigation were visible; no obvious collision in the captured viewport. This is browser emulation, not a physical phone |
+| Tablet / desktop comparison | Not performed | Not fully measured | Desktop page rendered earlier; this session did not complete a controlled width-by-width comparison |
 
 The build-size comparison is measured. No runtime improvement is claimed without traces.
 
 ## Validation
 
 - `npm run build`: passed after the changes.
-- `npm run lint`: passed with four existing `react(only-export-components)` warnings in `AutumnOverlay.tsx` (shared helper exports in a component module).
+- `npm run lint`: completed with four `react(only-export-components)` warnings in `AutumnOverlay.tsx` (shared helper exports in a component module).
 - `git diff --check`: passed.
 - `package.json` has no test script, so there are no configured automated tests to run.
-- Browser console, visual comparison, repeated-transition memory growth, and physical-device heat were not testable here. The environment reported that local browser access is unavailable.
+- Chrome DevTools local metrics were available on the live Vercel page. No console errors were observed in the inspected state; one Canvas2D `getImageData` performance warning was present.
+- The 390 px mobile emulation was visually inspected. Tablet and desktop width-by-width checks, a controlled transition trace, and repeated-transition heap-growth checks were not completed.
+- Physical-device temperature and battery use were not measured. Browser emulation cannot establish those outcomes.
 
 ## Known limitations and remaining risks
 
 - Particle and pixel budgets use viewport dimensions and browser-reported device hints; they are safeguards, not a substitute for performance profiling on actual low-end phones and laptops.
 - Runtime frame adaptation uses average RAF interval as a proxy. It does not isolate CPU from GPU cost or collect long-task entries.
-- The visual result has not been compared side by side in a browser after the change. The original leaf design and duration values remain unchanged, but lower particle counts and backing resolution can make the effect subtly less dense or sharp on constrained devices.
+- The transition was not captured in a controlled before-and-after browser comparison. The original leaf design and duration values remain unchanged, but lower particle counts and backing resolution can make the effect subtly less dense or sharp on constrained devices.
 - Test repeated transitions on desktop and Android hardware and compare Chrome Performance/Memory recordings before claiming reduced heat, crashes, or frame drops.
+- The local LCP, INP, and CLS readings are single-session browser measurements on the current laptop and connection. They do not represent real-user field data or a before/after runtime comparison.
