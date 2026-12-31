@@ -33,7 +33,7 @@ export function WhatIGreatAt() {
       className="relative z-40 min-h-[200svh] overflow-x-clip border-t border-[var(--color-border-subtle)] px-6 md:px-16"
     >
       <div data-scroll-composition="great" className="sticky top-0 mx-auto grid min-h-[100svh] w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-0 py-20 md:grid-cols-[1fr_auto] md:gap-12 md:py-24">
-        <div className="relative z-40 min-w-0">
+        <div className="great-at-copy relative z-40 min-w-0">
           <p data-composition-step="great-label" className="mb-4 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[var(--color-text-muted)] sm:text-xs">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" aria-hidden="true" />
             {greatAt.eyebrow}
@@ -55,7 +55,7 @@ export function WhatIGreatAt() {
             {greatAt.intro}
           </p>
 
-          <div className="mt-6 space-y-3 md:mt-10 md:space-y-4">
+          <div className="great-at-rows mt-6 space-y-3 md:mt-10 md:space-y-4">
             {capabilities.map((capability, i) => (
               <CapabilityAccordion
                 key={capability.id}
@@ -74,7 +74,7 @@ export function WhatIGreatAt() {
         </div>
 
         <div
-          className={`h-[42vh] min-w-0 justify-self-end md:h-[60vh] ${portraitWidthClasses}`}
+          className={`great-at-spacer h-[42vh] min-w-0 justify-self-end md:h-[60vh] ${portraitWidthClasses}`}
           aria-hidden="true"
         />
       </div>

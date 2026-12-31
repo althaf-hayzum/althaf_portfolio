@@ -175,7 +175,7 @@ export function Hero() {
           >
             {hero.tagline.split('|').map((word, index) => (
               <Fragment key={word}>
-                {index > 0 && <br />}
+                {index > 0 && <><span className="md:hidden"> </span><br /></>}
                 {word}
               </Fragment>
             ))}

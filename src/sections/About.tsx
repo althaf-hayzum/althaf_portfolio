@@ -31,14 +31,14 @@ export function About() {
 
           <h2
             data-composition-step="about-heading"
-            className="text-[clamp(2.5rem,9.2vw,7rem)] font-semibold uppercase leading-[0.78] tracking-[-0.08em] md:text-[clamp(5.5rem,10vw,10rem)]"
+            className="text-[clamp(2.8rem,10vw,7.5rem)] font-bold uppercase leading-[0.85] tracking-[-0.07em] md:text-[clamp(5.75rem,10.5vw,10rem)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             {about.heading}
           </h2>
 
           <div
-            className="ml-auto mt-5 max-w-xl space-y-3 text-[11px] leading-relaxed text-[var(--color-text-muted)] sm:text-sm md:ml-0 md:mt-7 md:space-y-4 md:text-base"
+            className="ml-auto mt-5 max-w-xl space-y-3 text-[clamp(0.9rem,3.7vw,1.125rem)] leading-relaxed text-[var(--color-text)] sm:text-base md:ml-0 md:mt-7 md:space-y-4 md:text-[clamp(1.125rem,1.55vw,1.5rem)]"
           >
             {about.paragraphs.map((paragraph, index) => (
               <p key={paragraph} data-composition-step={`about-story-${index + 1}`}>

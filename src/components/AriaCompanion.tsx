@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 
 const poseFrames = [
-  '/aria-3d/aria_06.webp',
-  '/aria-3d/aria_05.webp',
-  '/aria-3d/aria_04.webp',
-  '/aria-3d/aria_08.webp',
-  '/aria-3d/aria_11.webp',
-  '/aria-3d/aria_12.webp',
-  '/aria-3d/aria_13.webp',
+  '/hayzum-avatar/aria_06.webp',
+  '/hayzum-avatar/aria_05.webp',
+  '/hayzum-avatar/aria_04.webp',
+  '/hayzum-avatar/aria_08.webp',
+  '/hayzum-avatar/aria_11.webp',
+  '/hayzum-avatar/aria_12.webp',
+  '/hayzum-avatar/aria_13.webp',
 ];
 
 type AriaPose = { position: number; frame: number };
@@ -160,11 +160,11 @@ export function AriaCompanion() {
     <div
       aria-hidden="true"
       data-aria-companion=""
-      className="pointer-events-none absolute left-[53%] top-[22%] z-10 aspect-[2/3] w-[32%] max-w-[96px]"
+      className="pointer-events-none absolute left-[76%] top-[5%] z-10 aspect-[2/3] w-[24%] max-w-[72px]"
     >
       <img
         ref={imageRef}
-        src="/aria/aria_08.png"
+        src="/hayzum-avatar/aria_08.webp"
         alt=""
         draggable={false}
         fetchPriority="low"

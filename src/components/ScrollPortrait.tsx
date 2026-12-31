@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AriaCompanion } from './AriaCompanion';
+import { HayzumAvatar } from './HayzumAvatar';
 import {
   scrollPortraitWaypoints,
   scrubStrength,
@@ -29,18 +30,32 @@ export function ScrollPortrait() {
       waypoint: (typeof scrollPortraitWaypoints)[number],
     ) =>
       window.matchMedia('(max-width: 767px)').matches
-        ? waypoint.mobileY ?? waypoint.y
+        ? waypoint.sectionId === 'hero' && window.innerWidth < 640
+          ? ((document.getElementById('hero')?.offsetHeight ?? window.innerHeight) * 0.60 / window.innerHeight * 100) - 64
+          : waypoint.sectionId === 'hero'
+          ? waypoint.y
+          : waypoint.sectionId === 'great-at' && window.innerWidth < 640
+          ? 13
+          : waypoint.sectionId === 'great-at'
+          ? 30 - 19.2 * window.innerWidth / window.innerHeight
+          : waypoint.mobileY ?? waypoint.y
         : waypoint.y;
     const getWaypointX = (
       waypoint: (typeof scrollPortraitWaypoints)[number],
     ) =>
-      window.innerWidth >= 1280
+      window.innerWidth < 768 && waypoint.sectionId === 'great-at'
+        ? window.innerWidth < 640 ? 25 : 32
+        : window.innerWidth >= 1280
         ? waypoint.wideX ?? waypoint.x
         : waypoint.x;
     const getWaypointScale = (
       waypoint: (typeof scrollPortraitWaypoints)[number],
     ) =>
-      window.innerWidth >= 1280
+      window.innerWidth < 768
+        ? waypoint.sectionId === 'hero' && window.innerWidth >= 640
+          ? 1
+          : waypoint.sectionId === 'great-at' ? window.innerWidth < 640 ? 1.3 : 0.8 : waypoint.mobileScale ?? waypoint.scale
+        : window.innerWidth >= 1280
         ? waypoint.wideScale ?? waypoint.scale
         : waypoint.scale;
 
@@ -102,7 +117,33 @@ export function ScrollPortrait() {
         opacity: first.opacity,
       });
 
-      if (reduceMotion) return; // keep the portrait in its hero position, no scroll-linked motion
+      if (reduceMotion) {
+        // Snap to the current waypoint without animating the journey.
+        const snapToSection = () => {
+          let current = first;
+          for (const waypoint of rest) {
+            const section = document.getElementById(waypoint.sectionId);
+            if (section && section.getBoundingClientRect().top <= window.innerHeight / 2) {
+              current = waypoint;
+            }
+          }
+          gsap.set(portraitRef.current, {
+            x: `${getWaypointX(current)}vw`,
+            y: `${getWaypointY(current)}vh`,
+            scale: getWaypointScale(current),
+            rotate: current.rotate,
+            opacity: current.opacity,
+          });
+        };
+        snapToSection();
+        window.addEventListener('scroll', snapToSection, { passive: true });
+        window.addEventListener('resize', snapToSection);
+        stopTracking = () => {
+          window.removeEventListener('scroll', snapToSection);
+          window.removeEventListener('resize', snapToSection);
+        };
+        return;
+      }
 
       const heroComposition = getComposition('hero');
       const greatComposition = getComposition('great-at');
@@ -902,16 +943,8 @@ export function ScrollPortrait() {
     <div className="pointer-events-none fixed left-1/2 top-[64%] z-30 -translate-x-1/2 -translate-y-1/2 md:top-1/2">
       <div ref={portraitRef} className="will-change-transform">
         <div className="relative inline-block align-top">
-          <div data-portrait-card="" className="relative aspect-[3/4] max-h-[450px] w-[min(36vw,280px)] overflow-hidden rounded-2xl border border-[var(--color-border-soft)] shadow-2xl shadow-[var(--color-shadow)] sm:w-[min(32vw,300px)]">
-            <img
-              src="/portrait.webp"
-              alt="Portrait of Althaf Hayzum"
-              width={1087}
-              height={1446}
-              fetchPriority="high"
-              decoding="async"
-              className="block h-full w-full object-cover"
-            />
+          <div data-portrait-card="" className="relative aspect-[3/4] max-h-[450px] w-[min(36vw,280px)] sm:w-[min(32vw,300px)]">
+            <HayzumAvatar />
           </div>
           <AriaCompanion />
         </div>

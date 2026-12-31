@@ -22,6 +22,7 @@ export type PortraitWaypoint = {
   y: number;
   /** Optional mobile-only vertical offset, in viewport-height units. */
   mobileY?: number;
+  mobileScale?: number;
   scale: number;
   rotate: number;
   opacity: number;
@@ -36,7 +37,9 @@ export const scrollPortraitWaypoints: PortraitWaypoint[] = [
     sectionId: 'hero',
     x: 0,
     y: 0,
+    mobileY: 0,
     scale: 1,
+    mobileScale: 1.85,
     rotate: 0,
     opacity: 1,
     ease: 'none',
@@ -76,20 +79,28 @@ export const scrollPortraitWaypoints: PortraitWaypoint[] = [
     // End the Skills hold exactly as its sticky viewport scene is released.
     sectionProgress: 2 / 3,
   },
-  // From "skills" onward the portrait is done travelling — it fades out so
-  // it doesn't overlap Projects/Contact, which have their own imagery.
+  // Keep the avatar small and near the edge of the project showcase.
   {
     sectionId: 'projects',
-    x: 0,
-    y: 0,
-    mobileY: -10,
-    scale: 0.62,
+    x: 40,
+    y: 30,
+    mobileY: 32,
+    scale: 0.34,
     rotate: 0,
-    opacity: 0,
+    opacity: 1,
     ease: 'power1.out',
-    // Start the exit at the Projects boundary and complete it during the
-    // opening part of the horizontal showcase transition.
     sectionProgress: 0.12,
+  },
+  {
+    sectionId: 'contact',
+    x: 40,
+    y: 30,
+    mobileY: 32,
+    scale: 0.34,
+    rotate: 0,
+    opacity: 1,
+    ease: 'power1.out',
+    sectionProgress: 0.3,
   },
 ];
 

@@ -1,0 +1,30 @@
+.hayzum-avatar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.hz-seated-reference, .hz-seated-reference > img, .hz-reference-yoyo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hz-seated-reference > img { object-fit: contain; }
+.hz-reference-string {
+  transform-box: view-box;
+  transform-origin: 626px 375px;
+  animation: hz-reference-string 1.65s cubic-bezier(.45,0,.55,1) infinite;
+}
+.hz-reference-disc { animation: hz-reference-disc 1.65s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes hz-reference-string {
+  0%, 100% { transform: scaleY(.25); }
+  50% { transform: scaleY(1); }
+}
+@keyframes hz-reference-disc {
+  0%, 100% { transform: translateY(-146px); }
+  50% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hz-reference-string, .hz-reference-disc { animation: none; }
+}
